@@ -1,9 +1,11 @@
 package main
 
 import (
+	"fmt"
 	"log"
 	"os"
 	"runtime/trace"
+	"sync"
 )
 
 // merge takes two sorted sub-arrays from slice and sorts them.
@@ -44,7 +46,18 @@ func mergeSort(slice []int32) {
 
 // TODO: Parallel merge sort.
 func parallelMergeSort(slice []int32) {
-	mergeSort(slice)
+	var wg sync.WaitGroup
+	if len(slice) > 1 {
+		middle := len(slice) / 2
+		wg.Go(func() {
+			parallelMergeSort(slice[:middle])
+		})
+		wg.Go(func() {
+			parallelMergeSort(slice[middle:])
+		})
+		wg.Wait()
+		merge(slice, middle)
+	}
 }
 
 // main starts tracing and in parallel sorts a small slice.
@@ -70,4 +83,5 @@ func main() {
 	}
 
 	parallelMergeSort(slice)
+	fmt.Println(slice)
 }
